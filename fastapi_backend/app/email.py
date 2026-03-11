@@ -3,7 +3,7 @@ import urllib.parse
 
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 from .config import settings
-from .models import User
+from .db.models import User
 
 
 def get_email_config():

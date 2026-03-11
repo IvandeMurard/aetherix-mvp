@@ -8,7 +8,7 @@ from app.database import (
     get_async_session,
     get_user_db,
 )
-from app.models import Base, User
+from app.db.models import Base, User
 
 
 @pytest.fixture

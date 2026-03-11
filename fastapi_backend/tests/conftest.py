@@ -6,7 +6,7 @@ from fastapi_users.password import PasswordHelper
 import uuid
 
 from app.config import settings
-from app.models import User, Base
+from app.db.models import Tenant, User, Property, Base
 
 from app.database import get_user_db, get_async_session
 from app.main import app
@@ -75,9 +75,16 @@ async def test_client(db_session):
 async def authenticated_user(test_client, db_session):
     """Fixture to create and authenticate a test user directly in the database."""
 
+    # Create tenant
+    tenant = Tenant(name="Test Tenant")
+    db_session.add(tenant)
+    await db_session.commit()
+    await db_session.refresh(tenant)
+
     # Create user data
     user_data = {
         "id": uuid.uuid4(),
+        "tenant_id": tenant.id,
         "email": "test@example.com",
         "hashed_password": PasswordHelper().hash("TestPassword123#"),
         "is_active": True,

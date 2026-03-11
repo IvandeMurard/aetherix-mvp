@@ -1,0 +1,60 @@
+ Container aetherix-mvp-db-1 Running 
+ Container aetherix-mvp-backend-run-6b233a08f7de Creating 
+ Container aetherix-mvp-backend-run-6b233a08f7de Created 
+/app/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.4, pluggy-1.5.0
+rootdir: /app
+configfile: pytest.ini
+plugins: asyncio-0.24.0, mock-3.14.0, anyio-4.8.0
+asyncio: mode=Mode.AUTO, default_loop_scope=None
+collected 9 items / 4 errors
+
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/main/test_main.py ___________________
+ImportError while importing test module '/app/tests/main/test_main.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/main/test_main.py:5: in <module>
+    from app.models import User
+E   ModuleNotFoundError: No module named 'app.models'
+_______________ ERROR collecting tests/routes/test_properties.py _______________
+ImportError while importing test module '/app/tests/routes/test_properties.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/routes/test_properties.py:4: in <module>
+    from app.models import Property
+E   ModuleNotFoundError: No module named 'app.models'
+___________________ ERROR collecting tests/test_database.py ____________________
+ImportError while importing test module '/app/tests/test_database.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_database.py:11: in <module>
+    from app.models import Base, User
+E   ModuleNotFoundError: No module named 'app.models'
+_____________________ ERROR collecting tests/test_email.py _____________________
+ImportError while importing test module '/app/tests/test_email.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_email.py:5: in <module>
+    from app.models import User
+E   ModuleNotFoundError: No module named 'app.models'
+=========================== short test summary info ============================
+ERROR tests/main/test_main.py
+ERROR tests/routes/test_properties.py
+ERROR tests/test_database.py
+ERROR tests/test_email.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 4 errors in 3.77s ===============================
+

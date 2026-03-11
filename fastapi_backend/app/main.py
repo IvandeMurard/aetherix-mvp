@@ -1,16 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi_pagination import add_pagination
 from .schemas import UserCreate, UserRead, UserUpdate
 from .users import auth_backend, fastapi_users, AUTH_URL_PATH
 from fastapi.middleware.cors import CORSMiddleware
 from .utils import simple_generate_unique_route_id
-from app.routes.items import router as items_router
+from app.routes.properties import router as properties_router
 from app.config import settings
+from app.core.error_handlers import problem_details_handler
 
 app = FastAPI(
     generate_unique_id_function=simple_generate_unique_route_id,
     openapi_url=settings.OPENAPI_URL,
 )
+app.add_exception_handler(HTTPException, problem_details_handler)
 
 # Middleware for CORS configuration
 app.add_middleware(
@@ -48,6 +50,6 @@ app.include_router(
     tags=["users"],
 )
 
-# Include items routes
-app.include_router(items_router, prefix="/items")
+# Include properties routes
+app.include_router(properties_router, prefix="/properties")
 add_pagination(app)
