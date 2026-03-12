@@ -43,15 +43,52 @@ import type {
   UsersPatchUserData,
   UsersPatchUserResponses,
   UsersPatchUserErrors,
-  ReadItemData,
-  ReadItemResponses,
-  ReadItemErrors,
-  CreateItemData,
-  CreateItemResponses,
-  CreateItemErrors,
-  DeleteItemData,
-  DeleteItemResponses,
-  DeleteItemErrors,
+  TriggerPmsSyncData,
+  TriggerPmsSyncResponses,
+  PmsWebhookReceiverData,
+  PmsWebhookReceiverResponses,
+  PmsWebhookReceiverErrors,
+  GetPmsConnectionData,
+  GetPmsConnectionResponses,
+  ConnectPmsData,
+  ConnectPmsResponses,
+  ConnectPmsErrors,
+  GetPropertyBaselinesData,
+  GetPropertyBaselinesResponses,
+  GetPropertyBaselinesErrors,
+  GetPropertyAnomaliesData,
+  GetPropertyAnomaliesResponses,
+  GetPropertyAnomaliesErrors,
+  TriggerAnomalyDetectionData,
+  TriggerAnomalyDetectionResponses,
+  TriggerAnomalyDetectionErrors,
+  UpdateAnomalyData,
+  UpdateAnomalyResponses,
+  UpdateAnomalyErrors,
+  GetPropertyWeatherData,
+  GetPropertyWeatherResponses,
+  GetPropertyWeatherErrors,
+  SyncPropertyWeatherData,
+  SyncPropertyWeatherResponses,
+  SyncPropertyWeatherErrors,
+  GetPropertyEventsData,
+  GetPropertyEventsResponses,
+  GetPropertyEventsErrors,
+  SyncPropertyEventsData,
+  SyncPropertyEventsResponses,
+  SyncPropertyEventsErrors,
+  TestNotificationData,
+  TestNotificationResponses,
+  TestNotificationErrors,
+  ReadPropertiesData,
+  ReadPropertiesResponses,
+  ReadPropertiesErrors,
+  CreatePropertyData,
+  CreatePropertyResponses,
+  CreatePropertyErrors,
+  DeletePropertyData,
+  DeletePropertyResponses,
+  DeletePropertyErrors,
 } from "./types.gen";
 import { client } from "./client.gen";
 
@@ -345,14 +382,15 @@ export const usersPatchUser = <ThrowOnError extends boolean = false>(
 };
 
 /**
- * Read Item
+ * Trigger Pms Sync
+ * Trigger a manual sync of properties and reservations for the tenant.
  */
-export const readItem = <ThrowOnError extends boolean = false>(
-  options?: Options<ReadItemData, ThrowOnError>,
+export const triggerPmsSync = <ThrowOnError extends boolean = false>(
+  options?: Options<TriggerPmsSyncData, ThrowOnError>,
 ) => {
-  return (options?.client ?? client).get<
-    ReadItemResponses,
-    ReadItemErrors,
+  return (options?.client ?? client).post<
+    TriggerPmsSyncResponses,
+    unknown,
     ThrowOnError
   >({
     responseType: "json",
@@ -362,30 +400,26 @@ export const readItem = <ThrowOnError extends boolean = false>(
         type: "http",
       },
     ],
-    url: "/items/",
+    url: "/integrations/pms/sync",
     ...options,
   });
 };
 
 /**
- * Create Item
+ * Pms Webhook Receiver
+ * Receive webhook events from Apaleo.
+ * In production, this would use a signature to verify the source.
  */
-export const createItem = <ThrowOnError extends boolean = false>(
-  options: Options<CreateItemData, ThrowOnError>,
+export const pmsWebhookReceiver = <ThrowOnError extends boolean = false>(
+  options: Options<PmsWebhookReceiverData, ThrowOnError>,
 ) => {
   return (options.client ?? client).post<
-    CreateItemResponses,
-    CreateItemErrors,
+    PmsWebhookReceiverResponses,
+    PmsWebhookReceiverErrors,
     ThrowOnError
   >({
     responseType: "json",
-    security: [
-      {
-        scheme: "bearer",
-        type: "http",
-      },
-    ],
-    url: "/items/",
+    url: "/integrations/pms/webhook",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -395,14 +429,15 @@ export const createItem = <ThrowOnError extends boolean = false>(
 };
 
 /**
- * Delete Item
+ * Get Pms Connection
+ * Get the current PMS integration for the tenant.
  */
-export const deleteItem = <ThrowOnError extends boolean = false>(
-  options: Options<DeleteItemData, ThrowOnError>,
+export const getPmsConnection = <ThrowOnError extends boolean = false>(
+  options?: Options<GetPmsConnectionData, ThrowOnError>,
 ) => {
-  return (options.client ?? client).delete<
-    DeleteItemResponses,
-    DeleteItemErrors,
+  return (options?.client ?? client).get<
+    GetPmsConnectionResponses,
+    unknown,
     ThrowOnError
   >({
     responseType: "json",
@@ -412,7 +447,305 @@ export const deleteItem = <ThrowOnError extends boolean = false>(
         type: "http",
       },
     ],
-    url: "/items/{item_id}",
+    url: "/integrations/pms",
+    ...options,
+  });
+};
+
+/**
+ * Connect Pms
+ * Connect a PMS provider to the current user's tenant.
+ * Validates credentials with the provider before saving.
+ */
+export const connectPms = <ThrowOnError extends boolean = false>(
+  options: Options<ConnectPmsData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    ConnectPmsResponses,
+    ConnectPmsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/integrations/pms",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Get Property Baselines
+ * Fetch baseline guest volume metrics for a specific property.
+ * Ensures the user belongs to the same tenant as the property.
+ */
+export const getPropertyBaselines = <ThrowOnError extends boolean = false>(
+  options: Options<GetPropertyBaselinesData, ThrowOnError>,
+) => {
+  return (options.client ?? client).get<
+    GetPropertyBaselinesResponses,
+    GetPropertyBaselinesErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/analytics/properties/{property_id}/baselines",
+    ...options,
+  });
+};
+
+/**
+ * Get Property Anomalies
+ * List active anomalies for a property.
+ * Ensures the user belongs to the same tenant as the property.
+ */
+export const getPropertyAnomalies = <ThrowOnError extends boolean = false>(
+  options: Options<GetPropertyAnomaliesData, ThrowOnError>,
+) => {
+  return (options.client ?? client).get<
+    GetPropertyAnomaliesResponses,
+    GetPropertyAnomaliesErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/anomalies/properties/{property_id}",
+    ...options,
+  });
+};
+
+/**
+ * Trigger Anomaly Detection
+ * Manual trigger to detect anomalies for the next 7 days for a specific property.
+ */
+export const triggerAnomalyDetection = <ThrowOnError extends boolean = false>(
+  options: Options<TriggerAnomalyDetectionData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    TriggerAnomalyDetectionResponses,
+    TriggerAnomalyDetectionErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/anomalies/properties/{property_id}/detect",
+    ...options,
+  });
+};
+
+/**
+ * Update Anomaly
+ * Update the status of an anomaly (e.g., Acknowledge or Dismiss).
+ */
+export const updateAnomaly = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateAnomalyData, ThrowOnError>,
+) => {
+  return (options.client ?? client).patch<
+    UpdateAnomalyResponses,
+    UpdateAnomalyErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/anomalies/{anomaly_id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Get Property Weather
+ * Retrieve the current 7-day weather forecast for a property.
+ */
+export const getPropertyWeather = <ThrowOnError extends boolean = false>(
+  options: Options<GetPropertyWeatherData, ThrowOnError>,
+) => {
+  return (options.client ?? client).get<
+    GetPropertyWeatherResponses,
+    GetPropertyWeatherErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/weather/properties/{property_id}",
+    ...options,
+  });
+};
+
+/**
+ * Sync Property Weather
+ * Manually trigger a weather refresh for a property.
+ */
+export const syncPropertyWeather = <ThrowOnError extends boolean = false>(
+  options: Options<SyncPropertyWeatherData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    SyncPropertyWeatherResponses,
+    SyncPropertyWeatherErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/weather/properties/{property_id}/sync",
+    ...options,
+  });
+};
+
+/**
+ * Get Property Events
+ * Retrieve stored local events for a property.
+ */
+export const getPropertyEvents = <ThrowOnError extends boolean = false>(
+  options: Options<GetPropertyEventsData, ThrowOnError>,
+) => {
+  return (options.client ?? client).get<
+    GetPropertyEventsResponses,
+    GetPropertyEventsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/events/properties/{property_id}",
+    ...options,
+  });
+};
+
+/**
+ * Sync Property Events
+ * Manually trigger an event refresh for a property.
+ */
+export const syncPropertyEvents = <ThrowOnError extends boolean = false>(
+  options: Options<SyncPropertyEventsData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    SyncPropertyEventsResponses,
+    SyncPropertyEventsErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/events/properties/{property_id}/sync",
+    ...options,
+  });
+};
+
+/**
+ * Test Notification
+ * Trigger a test email and/or WhatsApp message to verify service configuration.
+ */
+export const testNotification = <ThrowOnError extends boolean = false>(
+  options: Options<TestNotificationData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    TestNotificationResponses,
+    TestNotificationErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    url: "/notifications/test",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Read Properties
+ */
+export const readProperties = <ThrowOnError extends boolean = false>(
+  options?: Options<ReadPropertiesData, ThrowOnError>,
+) => {
+  return (options?.client ?? client).get<
+    ReadPropertiesResponses,
+    ReadPropertiesErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/properties/",
+    ...options,
+  });
+};
+
+/**
+ * Create Property
+ */
+export const createProperty = <ThrowOnError extends boolean = false>(
+  options: Options<CreatePropertyData, ThrowOnError>,
+) => {
+  return (options.client ?? client).post<
+    CreatePropertyResponses,
+    CreatePropertyErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/properties/",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+};
+
+/**
+ * Delete Property
+ */
+export const deleteProperty = <ThrowOnError extends boolean = false>(
+  options: Options<DeletePropertyData, ThrowOnError>,
+) => {
+  return (options.client ?? client).delete<
+    DeletePropertyResponses,
+    DeletePropertyErrors,
+    ThrowOnError
+  >({
+    responseType: "json",
+    security: [
+      {
+        scheme: "bearer",
+        type: "http",
+      },
+    ],
+    url: "/properties/{property_id}",
     ...options,
   });
 };

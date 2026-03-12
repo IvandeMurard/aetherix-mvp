@@ -38,6 +38,22 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: Set[str]
 
+    # External APIs
+    OPENWEATHER_API_KEY: str | None = None
+    PREDICTHQ_API_KEY: str | None = None
+    
+    # Notifications (Twilio)
+    TWILIO_ACCOUNT_SID: str | None = None
+    TWILIO_AUTH_TOKEN: str | None = None
+    TWILIO_FROM_NUMBER: str | None = None # e.g. "whatsapp:+14155238886"
+    
+    # Notifications (SendGrid)
+    SENDGRID_API_KEY: str | None = None
+    SENDGRID_FROM_EMAIL: str | None = None
+
+    # AI (Anthropic)
+    ANTHROPIC_API_KEY: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )

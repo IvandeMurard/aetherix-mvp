@@ -8,7 +8,7 @@ class TestProperties:
     @pytest.mark.asyncio(loop_scope="function")
     async def test_create_property(self, test_client, db_session, authenticated_user):
         """Test creating an property."""
-        property_data = {"name": "Test Property", "description": "Test Description"}
+        property_data = {"name": "Test Property", "tenant_id": str(authenticated_user["user"].tenant_id)}
         create_response = await test_client.post(
             "/properties/", json=property_data, headers=authenticated_user["headers"]
         )
@@ -16,7 +16,6 @@ class TestProperties:
         assert create_response.status_code == status.HTTP_200_OK
         created_property = create_response.json()
         assert created_property["name"] == property_data["name"]
-        assert created_property["description"] == property_data["description"]
 
         # Check if the property is in the database
         property = await db_session.execute(
@@ -26,7 +25,6 @@ class TestProperties:
 
         assert property is not None
         assert property.name == property_data["name"]
-        assert property.description == property_data["description"]
 
     @pytest.mark.asyncio(loop_scope="function")
     async def test_read_properties(self, test_client, db_session, authenticated_user):
@@ -35,13 +33,11 @@ class TestProperties:
         properties_data = [
             {
                 "name": "First Property",
-                "description": "First Description",
-                "user_id": authenticated_user["user"].id,
+                "tenant_id": authenticated_user["user"].tenant_id,
             },
             {
                 "name": "Second Property",
-                "description": "Second Description",
-                "user_id": authenticated_user["user"].id,
+                "tenant_id": authenticated_user["user"].tenant_id,
             },
         ]
         # create properties in the database
@@ -58,12 +54,12 @@ class TestProperties:
         response_data = read_response.json()
 
         # Check pagination structure
-        assert "properties" in response_data
+        assert "items" in response_data
         assert "total" in response_data
         assert "page" in response_data
         assert "size" in response_data
 
-        properties = response_data["properties"]
+        properties = response_data["items"]
 
         # Filter properties created in this test (to avoid interference from other tests)
         test_properties = [
@@ -80,8 +76,7 @@ class TestProperties:
         # Create an property directly in the database
         property_data = {
             "name": "Property to Delete",
-            "description": "Will be deleted",
-            "user_id": authenticated_user["user"].id,
+            "tenant_id": authenticated_user["user"].tenant_id,
         }
         await db_session.execute(insert(Property).values(**property_data))
 
@@ -121,7 +116,7 @@ class TestProperties:
     @pytest.mark.asyncio(loop_scope="function")
     async def test_unauthorized_create_property(self, test_client):
         """Test creating property without authentication."""
-        property_data = {"name": "Unauthorized Property", "description": "Should fail"}
+        property_data = {"name": "Unauthorized Property", "tenant_id": "00000000-0000-0000-0000-000000000000"}
         response = await test_client.post("/properties/", json=property_data)
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

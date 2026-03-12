@@ -31,6 +31,24 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     reset_password_token_secret = settings.RESET_PASSWORD_SECRET_KEY
     verification_token_secret = settings.VERIFICATION_SECRET_KEY
 
+    async def create(
+        self,
+        user_create: UserCreate,
+        safe: bool = False,
+        request: Optional[Request] = None,
+    ) -> User:
+        # Create a new Tenant
+        from .db.models import Tenant
+        tenant_name = user_create.company_name if hasattr(user_create, "company_name") and user_create.company_name else f"Workspace for {user_create.email}"
+        session = self.user_db.session
+        tenant = Tenant(name=tenant_name)
+        session.add(tenant)
+        await session.flush()
+        
+        user_create.tenant_id = tenant.id
+        
+        return await super().create(user_create, safe=safe, request=request)
+
     async def on_after_register(self, user: User, request: Optional[Request] = None):
         print(f"User {user.id} has registered.")
 

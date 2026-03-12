@@ -9,8 +9,7 @@ async def test_rls_tenant_isolation(db_session, authenticated_user):
     # Actual RLS constraints are enforced at the PostgreSQL database instance level.
     # We verify that a user can create a property and it gets assigned the correct tenant.
     
-    auth_data = await authenticated_user
-    user = auth_data["user"]
+    user = authenticated_user["user"]
     
     # Verify the user has a tenant
     assert user.tenant_id is not None

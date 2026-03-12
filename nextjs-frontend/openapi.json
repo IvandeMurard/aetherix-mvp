@@ -350,7 +350,7 @@
                 },
                 "examples": {
                   "VERIFY_USER_BAD_TOKEN": {
-                    "summary": "Bad token, not existing user ornot the e-mail currently set for the user.",
+                    "summary": "Bad token, not existing user or not the e-mail currently set for the user.",
                     "value": {
                       "detail": "VERIFY_USER_BAD_TOKEN"
                     }
@@ -675,13 +675,596 @@
         }
       }
     },
-    "/items/": {
+    "/integrations/pms/sync": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Trigger Pms Sync",
+        "description": "Trigger a manual sync of properties and reservations for the tenant.",
+        "operationId": "trigger_pms_sync",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/integrations/pms/webhook": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Pms Webhook Receiver",
+        "description": "Receive webhook events from Apaleo.\nIn production, this would use a signature to verify the source.",
+        "operationId": "pms_webhook_receiver",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/pms": {
       "get": {
         "tags": [
-          "item"
+          "integrations"
         ],
-        "summary": "Read Item",
-        "operationId": "read_item",
+        "summary": "Get Pms Connection",
+        "description": "Get the current PMS integration for the tenant.",
+        "operationId": "get_pms_connection",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMSIntegrationRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Connect Pms",
+        "description": "Connect a PMS provider to the current user's tenant.\nValidates credentials with the provider before saving.",
+        "operationId": "connect_pms",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMSIntegrationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMSIntegrationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/analytics/properties/{property_id}/baselines": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Get Property Baselines",
+        "description": "Fetch baseline guest volume metrics for a specific property.\nEnsures the user belongs to the same tenant as the property.",
+        "operationId": "get_property_baselines",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anomalies/properties/{property_id}": {
+      "get": {
+        "tags": [
+          "anomalies"
+        ],
+        "summary": "Get Property Anomalies",
+        "description": "List active anomalies for a property.\nEnsures the user belongs to the same tenant as the property.",
+        "operationId": "get_property_anomalies",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnomalyRead"
+                  },
+                  "title": "Response Anomalies-Get Property Anomalies"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anomalies/properties/{property_id}/detect": {
+      "post": {
+        "tags": [
+          "anomalies"
+        ],
+        "summary": "Trigger Anomaly Detection",
+        "description": "Manual trigger to detect anomalies for the next 7 days for a specific property.",
+        "operationId": "trigger_anomaly_detection",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnomalyRead"
+                  },
+                  "title": "Response Anomalies-Trigger Anomaly Detection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anomalies/{anomaly_id}": {
+      "patch": {
+        "tags": [
+          "anomalies"
+        ],
+        "summary": "Update Anomaly",
+        "description": "Update the status of an anomaly (e.g., Acknowledge or Dismiss).",
+        "operationId": "update_anomaly",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "anomaly_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Anomaly Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnomalyRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weather/properties/{property_id}": {
+      "get": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "Get Property Weather",
+        "description": "Retrieve the current 7-day weather forecast for a property.",
+        "operationId": "get_property_weather",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeatherForecastRead"
+                  },
+                  "title": "Response Weather-Get Property Weather"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weather/properties/{property_id}/sync": {
+      "post": {
+        "tags": [
+          "weather"
+        ],
+        "summary": "Sync Property Weather",
+        "description": "Manually trigger a weather refresh for a property.",
+        "operationId": "sync_property_weather",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeatherForecastRead"
+                  },
+                  "title": "Response Weather-Sync Property Weather"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/properties/{property_id}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get Property Events",
+        "description": "Retrieve stored local events for a property.",
+        "operationId": "get_property_events",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalEventRead"
+                  },
+                  "title": "Response Events-Get Property Events"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/properties/{property_id}/sync": {
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Sync Property Events",
+        "description": "Manually trigger an event refresh for a property.",
+        "operationId": "sync_property_events",
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalEventRead"
+                  },
+                  "title": "Response Events-Sync Property Events"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/test": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Test Notification",
+        "description": "Trigger a test email and/or WhatsApp message to verify service configuration.",
+        "operationId": "test_notification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestNotificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/properties/": {
+      "get": {
+        "tags": [
+          "property"
+        ],
+        "summary": "Read Properties",
+        "operationId": "read_properties",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -722,7 +1305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_ItemRead_"
+                  "$ref": "#/components/schemas/Page_PropertyRead_"
                 }
               }
             }
@@ -741,10 +1324,10 @@
       },
       "post": {
         "tags": [
-          "item"
+          "property"
         ],
-        "summary": "Create Item",
-        "operationId": "create_item",
+        "summary": "Create Property",
+        "operationId": "create_property",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -755,7 +1338,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ItemCreate"
+                "$ref": "#/components/schemas/PropertyCreate"
               }
             }
           }
@@ -766,7 +1349,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ItemRead"
+                  "$ref": "#/components/schemas/PropertyRead"
                 }
               }
             }
@@ -784,13 +1367,13 @@
         }
       }
     },
-    "/items/{item_id}": {
+    "/properties/{property_id}": {
       "delete": {
         "tags": [
-          "item"
+          "property"
         ],
-        "summary": "Delete Item",
-        "operationId": "delete_item",
+        "summary": "Delete Property",
+        "operationId": "delete_property",
         "security": [
           {
             "OAuth2PasswordBearer": []
@@ -798,13 +1381,13 @@
         ],
         "parameters": [
           {
-            "name": "item_id",
+            "name": "property_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Item Id"
+              "title": "Property Id"
             }
           }
         ],
@@ -833,6 +1416,97 @@
   },
   "components": {
     "schemas": {
+      "AnomalyRead": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "baselineValue": {
+            "type": "number",
+            "title": "Baselinevalue"
+          },
+          "actualValue": {
+            "type": "number",
+            "title": "Actualvalue"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "Active"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenantid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Propertyid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "date",
+          "baselineValue",
+          "actualValue",
+          "severity",
+          "id",
+          "tenantId",
+          "propertyId",
+          "createdAt"
+        ],
+        "title": "AnomalyRead"
+      },
+      "AnomalyUpdate": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "AnomalyUpdate"
+      },
       "BearerResponse": {
         "properties": {
           "access_token": {
@@ -946,153 +1620,328 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "ItemCreate": {
+      "LocalEventRead": {
         "properties": {
-          "name": {
+          "externalId": {
             "type": "string",
-            "title": "Name"
+            "title": "Externalid"
           },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "quantity": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quantity"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "ItemCreate"
-      },
-      "ItemRead": {
-        "properties": {
-          "name": {
+          "title": {
             "type": "string",
-            "title": "Name"
+            "title": "Title"
           },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
+          "category": {
+            "type": "string",
+            "title": "Category"
           },
-          "quantity": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quantity"
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starttime"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Endtime"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "attendance": {
+            "type": "integer",
+            "title": "Attendance"
           },
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "user_id": {
+          "propertyId": {
             "type": "string",
             "format": "uuid",
-            "title": "User Id"
+            "title": "Propertyid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
           }
         },
         "type": "object",
         "required": [
-          "name",
+          "externalId",
+          "title",
+          "category",
+          "startTime",
+          "endTime",
+          "rank",
+          "attendance",
           "id",
-          "user_id"
+          "propertyId",
+          "createdAt"
         ],
-        "title": "ItemRead"
+        "title": "LocalEventRead"
       },
-      "Page_ItemRead_": {
+      "PMSIntegrationCreate": {
+        "properties": {
+          "pmsProvider": {
+            "type": "string",
+            "title": "Pmsprovider"
+          },
+          "pmsClientId": {
+            "type": "string",
+            "title": "Pmsclientid"
+          },
+          "isConnected": {
+            "type": "boolean",
+            "title": "Isconnected",
+            "default": false
+          },
+          "pmsClientSecret": {
+            "type": "string",
+            "title": "Pmsclientsecret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pmsProvider",
+          "pmsClientId",
+          "pmsClientSecret"
+        ],
+        "title": "PMSIntegrationCreate"
+      },
+      "PMSIntegrationRead": {
+        "properties": {
+          "pmsProvider": {
+            "type": "string",
+            "title": "Pmsprovider"
+          },
+          "pmsClientId": {
+            "type": "string",
+            "title": "Pmsclientid"
+          },
+          "isConnected": {
+            "type": "boolean",
+            "title": "Isconnected",
+            "default": false
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenantid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pmsProvider",
+          "pmsClientId",
+          "id",
+          "tenantId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "PMSIntegrationRead"
+      },
+      "Page_PropertyRead_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/ItemRead"
+              "$ref": "#/components/schemas/PropertyRead"
             },
             "type": "array",
             "title": "Items"
           },
           "total": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "minimum": 0.0,
             "title": "Total"
           },
           "page": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "minimum": 1.0,
             "title": "Page"
           },
           "size": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "minimum": 1.0,
             "title": "Size"
           },
           "pages": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "minimum": 0.0,
             "title": "Pages"
           }
         },
         "type": "object",
         "required": [
           "items",
+          "total",
           "page",
-          "size"
+          "size",
+          "pages"
         ],
-        "title": "Page[ItemRead]"
+        "title": "Page[PropertyRead]"
+      },
+      "PropertyCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "externalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalid"
+          },
+          "gpsLat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpslat"
+          },
+          "gpsLng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpslng"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenantid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "tenantId"
+        ],
+        "title": "PropertyCreate"
+      },
+      "PropertyRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "externalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalid"
+          },
+          "gpsLat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpslat"
+          },
+          "gpsLng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpslng"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenantid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "tenantId",
+          "createdAt"
+        ],
+        "title": "PropertyRead"
+      },
+      "TestNotificationRequest": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "whatsapp_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Number"
+          }
+        },
+        "type": "object",
+        "title": "TestNotificationRequest"
       },
       "UserCreate": {
         "properties": {
@@ -1105,7 +1954,7 @@
             "type": "string",
             "title": "Password"
           },
-          "is_active": {
+          "isActive": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1114,10 +1963,10 @@
                 "type": "null"
               }
             ],
-            "title": "Is Active",
+            "title": "Isactive",
             "default": true
           },
-          "is_superuser": {
+          "isSuperuser": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1126,10 +1975,10 @@
                 "type": "null"
               }
             ],
-            "title": "Is Superuser",
+            "title": "Issuperuser",
             "default": false
           },
-          "is_verified": {
+          "isVerified": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1138,8 +1987,36 @@
                 "type": "null"
               }
             ],
-            "title": "Is Verified",
+            "title": "Isverified",
             "default": false
+          },
+          "tenantId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenantid"
+          },
+          "companyName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyname"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "user"
           }
         },
         "type": "object",
@@ -1161,26 +2038,43 @@
             "format": "email",
             "title": "Email"
           },
-          "is_active": {
+          "isActive": {
             "type": "boolean",
-            "title": "Is Active",
+            "title": "Isactive",
             "default": true
           },
-          "is_superuser": {
+          "isSuperuser": {
             "type": "boolean",
-            "title": "Is Superuser",
+            "title": "Issuperuser",
             "default": false
           },
-          "is_verified": {
+          "isVerified": {
             "type": "boolean",
-            "title": "Is Verified",
+            "title": "Isverified",
             "default": false
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tenantid"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "email"
+          "email",
+          "tenantId",
+          "role",
+          "createdAt"
         ],
         "title": "UserRead"
       },
@@ -1209,7 +2103,7 @@
             ],
             "title": "Email"
           },
-          "is_active": {
+          "isActive": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1218,9 +2112,9 @@
                 "type": "null"
               }
             ],
-            "title": "Is Active"
+            "title": "Isactive"
           },
-          "is_superuser": {
+          "isSuperuser": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1229,9 +2123,9 @@
                 "type": "null"
               }
             ],
-            "title": "Is Superuser"
+            "title": "Issuperuser"
           },
-          "is_verified": {
+          "isVerified": {
             "anyOf": [
               {
                 "type": "boolean"
@@ -1240,7 +2134,18 @@
                 "type": "null"
               }
             ],
-            "title": "Is Verified"
+            "title": "Isverified"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
           }
         },
         "type": "object",
@@ -1269,6 +2174,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",
@@ -1279,13 +2191,65 @@
         ],
         "title": "ValidationError"
       },
+      "WeatherForecastRead": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date"
+          },
+          "tempMax": {
+            "type": "number",
+            "title": "Tempmax"
+          },
+          "tempMin": {
+            "type": "number",
+            "title": "Tempmin"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "precipitationProb": {
+            "type": "number",
+            "title": "Precipitationprob"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Propertyid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "tempMax",
+          "tempMin",
+          "condition",
+          "precipitationProb",
+          "id",
+          "propertyId",
+          "createdAt"
+        ],
+        "title": "WeatherForecastRead"
+      },
       "login": {
         "properties": {
           "grant_type": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "password"
+                "pattern": "^password$"
               },
               {
                 "type": "null"
@@ -1299,6 +2263,7 @@
           },
           "password": {
             "type": "string",
+            "format": "password",
             "title": "Password"
           },
           "scope": {
@@ -1326,6 +2291,7 @@
                 "type": "null"
               }
             ],
+            "format": "password",
             "title": "Client Secret"
           }
         },

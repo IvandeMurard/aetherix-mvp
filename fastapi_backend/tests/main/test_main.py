@@ -79,7 +79,7 @@ class TestPasswordValidation:
         self, test_client, email, password, expected_status, expected_detail
     ):
         """Test user registration with password validation."""
-        json = {"email": email, "password": password}
+        json = {"email": email, "password": password, "tenant_id": "00000000-0000-0000-0000-000000000000"}
         response = await test_client.post("/auth/register", json=json)
 
         assert response.status_code == expected_status
@@ -87,9 +87,16 @@ class TestPasswordValidation:
     @pytest.mark.asyncio(loop_scope="function")
     async def test_register_user_with_valid_password(self, test_client, db_session):
         """Test user registration with success"""
+        from app.db.models import Tenant
+        tenant = Tenant(name="Reg Test Tenant")
+        db_session.add(tenant)
+        await db_session.commit()
+        await db_session.refresh(tenant)
+
         json = {
             "email": "user@1.com",
             "password": "Sppecialchar1#",
+            "tenant_id": str(tenant.id)
         }
         response = await test_client.post("/auth/register", json=json)
 
