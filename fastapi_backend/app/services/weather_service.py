@@ -101,12 +101,11 @@ class WeatherService:
         del_stmt = delete(WeatherForecast).where(WeatherForecast.property_id == property_id)
         await self.db.execute(del_stmt)
 
+        from datetime import timedelta as dt_delta
         now = datetime.now().date()
         forecasts = []
         conditions = ["Clear", "Clouds", "Rain", "Clear", "Clear"]
         for i in range(5):
-            day = now + httpx.timedelta(days=i) if hasattr(httpx, 'timedelta') else datetime.now().date() + (datetime.now() - datetime.now()) + (datetime.now() - datetime.now()) # wait, let's use timedelta from datetime
-            from datetime import timedelta as dt_delta
             day = now + dt_delta(days=i)
             
             f = WeatherForecast(
