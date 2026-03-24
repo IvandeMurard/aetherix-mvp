@@ -1,11 +1,8 @@
 import logging
-import uuid
-from typing import Optional
 from app.services.analytics_service import AnalyticsService
 from app.services.notification_service import NotificationService
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import User
-from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
 
