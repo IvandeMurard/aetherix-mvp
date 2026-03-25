@@ -5,6 +5,8 @@ from app.services.llm_service import LLMService
 from app.services.anomaly_service import AnomalyService
 from app.database import get_async_session
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.users import current_active_user
+from app.db.models import User
 import uuid
 
 router = APIRouter()
@@ -15,7 +17,8 @@ class QueryRequest(BaseModel):
 @router.post("/parse")
 async def parse_query(
     request: QueryRequest,
-    llm_service: LLMService = Depends(LLMService)
+    llm_service: LLMService = Depends(LLMService),
+    current_user: User = Depends(current_active_user),
 ) -> Dict[str, Any]:
     """
     Endpoint to parse natural language queries into structured intents.
@@ -30,7 +33,8 @@ async def parse_query(
 async def explain_anomaly(
     anomaly_id: uuid.UUID,
     db: AsyncSession = Depends(get_async_session),
-    llm_service: LLMService = Depends(LLMService)
+    llm_service: LLMService = Depends(LLMService),
+    current_user: User = Depends(current_active_user),
 ) -> Dict[str, Any]:
     """
     On-demand "Deep Dive" explanation for a specific anomaly.
